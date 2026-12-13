@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halorion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Barlow+Condensed:wght@300;400;500;600;700;900&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;}
+
+/* ── THEME TOKENS ── */
+[data-theme="dark"]{
+  --bg:        #0d0c0a;
+  --surface:   #141210;
+  --surface2:  #1c1917;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.13);
+  --text:      #e8e2d9;
+  --text-dim:  #6b635a;
+  --text-mid:  #9e9589;
+  --gold:      #c9a84c;
+  --gold-soft: rgba(201,168,76,0.12);
+  --input-bg:  #1c1917;
+  --sidebar-bg:#0d0c0a;
+  --msg-user:  #1c1917;
+  --msg-ai:    transparent;
+  --scrollbar: rgba(255,255,255,0.06);
+}
+[data-theme="light"]{
+  --bg:        #f0ebe2;
+  --surface:   #ffffff;
+  --surface2:  #f7f3ee;
+  --border:    rgba(26,23,20,0.1);
+  --border2:   rgba(26,23,20,0.18);
+  --text:      #1a1714;
+  --text-dim:  #9a9080;
+  --text-mid:  #6b5f52;
+  --gold:      #a07828;
+  --gold-soft: rgba(160,120,40,0.1);
+  --input-bg:  #ffffff;
+  --sidebar-bg:#e8e3da;
+  --msg-user:  #efe9e0;
+  --msg-ai:    transparent;
+  --scrollbar: rgba(0,0,0,0.08);
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Barlow',sans-serif;
+  font-weight:300;
+  display:flex;flex-direction:column;
+  height:100vh;
+  cursor:default;
+  transition:background 0.3s,color 0.3s;
+}
+
+/* grain */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  opacity:0.35;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* ── LAYOUT ── */
+.shell{
+  display:flex;
+  height:100vh;
+  width:100%;
+  overflow:hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:240px;flex-shrink:0;
+  background:var(--sidebar-bg);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  transition:background 0.3s;
+}
+
+.sidebar-top{
+  padding:20px 20px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+.logo{
+  display:flex;align-items:center;gap:9px;
+  text-decoration:none;
+}
+.logo-mark{width:22px;height:22px;}
+.logo-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;font-weight:400;font-style:italic;
+  color:var(--text);letter-spacing:0.03em;
+}
+
+/* theme toggle */
+.theme-btn{
+  width:28px;height:28px;border-radius:50%;
+  background:none;border:1px solid var(--border2);
+  color:var(--text-dim);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;
+  transition:border-color 0.2s,color 0.2s;
+}
+.theme-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+/* new chat */
+.new-chat-btn{
+  margin:14px 16px;
+  background:none;
+  border:1px solid var(--border2);
+  color:var(--text-dim);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:11px;font-weight:600;
+  letter-spacing:0.2em;text-transform:uppercase;
+  padding:9px 14px;
+  cursor:pointer;
+  transition:border-color 0.2s,color 0.2s,background 0.2s;
+  text-align:left;
+  display:flex;align-items:center;gap:8px;
+}
+.new-chat-btn:hover{border-color:var(--gold);color:var(--gold);}
+.new-chat-btn span{opacity:0.4;font-size:16px;font-weight:300;}
+
+/* history list */
+.history{
+  flex:1;overflow-y:auto;padding:6px 8px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--scrollbar) transparent;
+}
+.history-group-label{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:9px;font-weight:600;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--text-dim);
+  padding:12px 10px 6px;
+}
+.hist-item{
+  padding:7px 10px;
+  border-radius:4px;
+  cursor:pointer;
+  transition:background 0.15s;
+  display:flex;align-items:center;gap:8px;
+}
+.hist-item:hover{background:var(--border);}
+.hist-item.active{background:var(--gold-soft);}
+.hist-dot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--border2);flex-shrink:0;
+}
+.hist-item.active .hist-dot{background:var(--gold);}
+.hist-text{
+  font-size:12px;font-weight:300;
+  color:var(--text-mid);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hist-item.active .hist-text{color:var(--text);}
+
+/* sidebar bottom */
+.sidebar-bottom{
+  padding:14px 16px;
+  border-top:1px solid var(--border);
+}
+.sidebar-meta{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:9px;font-weight:500;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--text-dim);
+  line-height:2;
+}
+.sidebar-meta a{color:var(--text-dim);text-decoration:none;}
+.sidebar-meta a:hover{color:var(--gold);}
+
+/* ── MAIN CHAT AREA ── */
+.main{
+  flex:1;display:flex;flex-direction:column;
+  overflow:hidden;
+  background:var(--bg);
+  transition:background 0.3s;
+}
+
+/* top bar */
+.topbar{
+  padding:0 32px;
+  height:52px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.topbar-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:11px;font-weight:600;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--text-dim);
+}
+.topbar-tools{
+  display:flex;align-items:center;gap:6px;
+}
+.tool-pill{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:10px;font-weight:500;
+  letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--text-dim);
+  border:1px solid var(--border);
+  padding:4px 12px;border-radius:2px;
+  cursor:pointer;
+  transition:color 0.2s,border-color 0.2s;
+}
+.tool-pill:hover{color:var(--text);border-color:var(--border2);}
+.tool-pill.active{color:var(--gold);border-color:var(--gold);background:var(--gold-soft);}
+
+/* ── MESSAGES ── */
+.messages{
+  flex:1;overflow-y:auto;
+  padding:0;
+  scrollbar-width:thin;
+  scrollbar-color:var(--scrollbar) transparent;
+}
+
+/* welcome state */
+.welcome{
+  height:100%;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:0;
+  padding:40px;
+}
+
+.welcome-oracle{
+  position:relative;
+  width:160px;height:160px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:40px;
+}
+.w-ring{
+  position:absolute;border-radius:50%;border:1px solid var(--border);
+  transition:all 0.3s;
+}
+.w-ring-1{inset:0;animation:rpulse 4s ease-in-out infinite;}
+.w-ring-2{inset:-18px;border-color:var(--border);animation:rpulse 4s ease-in-out infinite 0.7s;opacity:0.5;}
+.w-ring-3{inset:-36px;border-color:var(--border);animation:rpulse 4s ease-in-out infinite 1.4s;opacity:0.25;}
+.w-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 16px var(--gold);
+  position:relative;z-index:2;
+}
+.w-cross-h,.w-cross-v{position:absolute;background:var(--border);}
+.w-cross-h{left:12%;right:12%;top:50%;height:1px;}
+.w-cross-v{top:12%;bottom:12%;left:50%;width:1px;}
+
+.welcome-h{
+  font-family:'Cormorant Garamond',serif;
+  font-size:36px;font-weight:300;font-style:italic;
+  letter-spacing:-0.5px;text-align:center;
+  color:var(--text);margin-bottom:10px;
+}
+.welcome-sub{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:12px;font-weight:400;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--text-dim);text-align:center;
+  margin-bottom:44px;
+}
+
+.suggestions{
+  display:flex;flex-wrap:wrap;gap:8px;
+  justify-content:center;max-width:600px;
+}
+.sug{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:12px;font-weight:400;
+  letter-spacing:0.08em;
+  color:var(--text-mid);
+  border:1px solid var(--border);
+  padding:8px 16px;border-radius:2px;
+  cursor:pointer;
+  transition:border-color 0.2s,color 0.2s,background 0.2s;
+}
+.sug:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-soft);}
+
+/* message rows */
+.msg-row{
+  padding:28px 0;
+  border-bottom:1px solid var(--border);
+  display:grid;
+  grid-template-columns:52px 1fr 52px;
+}
+.msg-row.user-row{background:var(--msg-user);}
+.msg-row.ai-row{background:var(--msg-ai);}
+
+.msg-avatar{
+  display:flex;justify-content:center;padding-top:2px;
+}
+.avatar{
+  width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.avatar-user{
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:9px;font-weight:700;
+  letter-spacing:0.1em;color:var(--text-dim);
+}
+.avatar-ai{
+  background:var(--gold-soft);
+  border:1px solid rgba(201,168,76,0.3);
+}
+.avatar-ai svg{width:14px;height:14px;}
+
+.msg-content{min-width:0;}
+
+.msg-sender{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:9px;font-weight:700;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--text-dim);
+  margin-bottom:10px;
+}
+.msg-row.ai-row .msg-sender{color:var(--gold);}
+
+.msg-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:19px;font-weight:300;
+  line-height:1.75;
+  color:var(--text);
+  max-width:680px;
+}
+.msg-text p{margin-bottom:14px;}
+.msg-text p:last-child{margin-bottom:0;}
+
+/* ── RESULT RECEIPTS (inline in chat) ── */
+.receipts-inline{
+  display:flex;gap:10px;
+  margin-top:22px;
+  flex-wrap:wrap;
+}
+.receipt{
+  width:220px;flex-shrink:0;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  padding:18px 16px;
+  position:relative;
+  cursor:pointer;
+  transition:border-color 0.2s,transform 0.2s,box-shadow 0.2s;
+}
+.receipt::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.receipt:nth-child(1)::before{background:var(--gold);}
+.receipt:nth-child(2)::before{background:#4a7fa4;}
+.receipt:nth-child(3)::before{background:#a44a6b;}
+.receipt:nth-child(4)::before{background:#4aa46b;}
+.receipt:hover{
+  border-color:var(--gold);
+  transform:translateY(-3px);
+  box-shadow:0 12px 40px rgba(0,0,0,0.3);
+}
+[data-theme="light"] .receipt:hover{box-shadow:0 12px 40px rgba(0,0,0,0.1);}
+
+.rec-rank{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:9px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--text-dim);
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px;
+}
+.rec-score{
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px;font-weight:600;font-style:italic;
+  color:var(--gold);letter-spacing:-1px;line-height:1;
+}
+.rec-divider{
+  width:100%;height:1px;
+  background:repeating-linear-gradient(90deg,var(--border2) 0,var(--border2) 3px,transparent 3px,transparent 7px);
+  margin:10px 0;
+}
+.rec-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:17px;font-weight:600;font-style:italic;
+  line-height:1.2;margin-bottom:6px;color:var(--text);
+}
+.rec-why{
+  font-family:'Barlow',sans-serif;
+  font-size:11px;font-weight:300;
+  color:var(--text-mid);line-height:1.6;margin-bottom:10px;
+}
+.rec-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.rtag{
+  font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:500;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--text-dim);border:1px solid var(--border);padding:2px 6px;border-radius:1px;
+}
+.rtag.hit{color:var(--gold);border-color:rgba(201,168,76,0.35);}
+.rec-divider2{
+  width:100%;height:1px;
+  background:repeating-linear-gradient(90deg,var(--border2) 0,var(--border2) 3px,transparent 3px,transparent 7px);
+  margin:10px 0;
+}
+.rec-link{
+  display:block;text-align:center;
+  font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:600;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--text-dim);text-decoration:none;
+  padding:7px;border:1px solid var(--border);
+  transition:background 0.2s,color 0.2s,border-color 0.2s;
+}
+.rec-link:hover{background:var(--gold);color:var(--bg);border-color:var(--gold);}
+
+/* typing indicator */
+.typing{display:flex;gap:5px;align-items:center;padding:4px 0;}
+.typing span{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--gold);opacity:0.4;
+  animation:typingDot 1.2s ease-in-out infinite;
+}
+.typing span:nth-child(2){animation-delay:0.2s;}
+.typing span:nth-child(3){animation-delay:0.4s;}
+
+/* ── INPUT AREA ── */
+.input-area{
+  padding:16px 32px 20px;
+  border-top:1px solid var(--border);
+  flex-shrink:0;
+  background:var(--bg);
+  transition:background 0.3s;
+}
+
+.input-frame{
+  background:var(--input-bg);
+  border:1px solid var(--border2);
+  display:flex;align-items:flex-end;gap:0;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.input-frame:focus-within{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px var(--gold-soft);
+}
+
+.chat-input{
+  flex:1;background:none;border:none;outline:none;
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;font-weight:300;font-style:italic;
+  color:var(--text);caret-color:var(--gold);
+  padding:14px 16px;
+  resize:none;
+  min-height:52px;max-height:180px;
+  overflow-y:auto;
+  line-height:1.5;
+  scrollbar-width:none;
+}
+.chat-input::placeholder{color:var(--text-dim);font-style:italic;}
+
+.send-btn{
+  width:44px;height:44px;flex-shrink:0;
+  margin:4px;
+  background:var(--gold);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity 0.2s;
+  color:var(--bg);
+}
+.send-btn:hover{opacity:0.85;}
+.send-btn svg{width:16px;height:16px;}
+
+.input-meta{
+  margin-top:8px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:9px;font-weight:500;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--text-dim);
+  display:flex;justify-content:space-between;
+}
+.input-meta kbd{
+  font-family:'Barlow Condensed',sans-serif;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  padding:1px 5px;font-size:9px;
+  color:var(--text-dim);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes rpulse{
+  0%,100%{transform:scale(1);opacity:1;}
+  50%{transform:scale(1.03);opacity:0.5;}
+}
+@keyframes typingDot{
+  0%,80%,100%{transform:scale(1);opacity:0.4;}
+  40%{transform:scale(1.3);opacity:1;}
+}
+@keyframes msgIn{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.msg-row{animation:msgIn 0.35s ease forwards;}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .topbar{padding:0 20px;}
+  .input-area{padding:12px 16px 16px;}
+  .msg-row{grid-template-columns:36px 1fr 8px;}
+  .receipts-inline{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <a href="#" class="logo">
+        <svg class="logo-mark" viewBox="0 0 22 22" fill="none">
+          <circle cx="11" cy="11" r="10" stroke="var(--border2)" stroke-width="1"/>
+          <ellipse cx="11" cy="11" rx="6" ry="3.5" stroke="rgba(201,168,76,0.4)" stroke-width="0.8" transform="rotate(-35 11 11)"/>
+          <ellipse cx="11" cy="11" rx="6" ry="3.5" stroke="rgba(201,168,76,0.25)" stroke-width="0.8" transform="rotate(35 11 11)"/>
+          <circle cx="11" cy="11" r="2" fill="var(--gold)"/>
+        </svg>
+        <span class="logo-name">Halorion</span>
+      </a>
+      <button class="theme-btn" id="themeBtn" title="Toggle theme">◑</button>
+    </div>
+
+    <button class="new-chat-btn" onclick="newChat()">
+      <span>+</span> New consultation
+    </button>
+
+    <div class="history">
+      <div class="history-group-label">Today</div>
+      <div class="hist-item active" onclick="loadChat(this,'write YouTube scripts')">
+        <div class="hist-dot"></div>
+        <div class="hist-text">write YouTube scripts</div>
+      </div>
+      <div class="hist-item" onclick="loadChat(this,'remove photo backgrounds')">
+        <div class="hist-dot"></div>
+        <div class="hist-text">remove photo backgrounds</div>
+      </div>
+      <div class="history-group-label">Yesterday</div>
+      <div class="hist-item" onclick="loadChat(this,'transcribe meetings automatically')">
+        <div class="hist-dot"></div>
+        <div class="hist-text">transcribe meetings automatically</div>
+      </div>
+      <div class="hist-item" onclick="loadChat(this,'generate product images')">
+        <div class="hist-dot"></div>
+        <div class="hist-text">generate product images</div>
+      </div>
+      <div class="hist-item" onclick="loadChat(this,'write cold outreach emails')">
+        <div class="hist-dot"></div>
+        <div class="hist-text">write cold outreach emails</div>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-meta">
+        Free plan · 10/day<br>
+        <a href="#">Upgrade to Pro</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="chatTitle">New consultation</div>
+      <div class="topbar-tools">
+        <div class="tool-pill active">General</div>
+        <div class="tool-pill">Dev</div>
+        <div class="tool-pill">Design</div>
+        <div class="tool-pill">Marketing</div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="messages" id="messages">
+      <!-- Welcome state -->
+      <div class="welcome" id="welcome">
+        <div class="welcome-oracle">
+          <div class="w-ring w-ring-1"></div>
+          <div class="w-ring w-ring-2"></div>
+          <div class="w-ring w-ring-3"></div>
+          <div class="w-cross-h"></div>
+          <div class="w-cross-v"></div>
+          <div class="w-dot"></div>
+        </div>
+        <div class="welcome-h">Ask the oracle</div>
+        <div class="welcome-sub">Describe what you want to accomplish</div>
+        <div class="suggestions">
+          <div class="sug" onclick="sendSug(this)">write YouTube scripts</div>
+          <div class="sug" onclick="sendSug(this)">remove photo backgrounds</div>
+          <div class="sug" onclick="sendSug(this)">transcribe meetings</div>
+          <div class="sug" onclick="sendSug(this)">generate product images</div>
+          <div class="sug" onclick="sendSug(this)">summarize PDF documents</div>
+          <div class="sug" onclick="sendSug(this)">write cold emails</div>
+          <div class="sug" onclick="sendSug(this)">build a chatbot</div>
+          <div class="sug" onclick="sendSug(this)">edit videos automatically</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-area">
+      <div class="input-frame">
+        <textarea class="chat-input" id="chatInput"
+          placeholder="What do you want to accomplish…"
+          rows="1"></textarea>
+        <button class="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M2 8h12M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="input-meta">
+        <span>Halorion · 12,400+ tools indexed</span>
+        <span><kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> new line</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── THEME ──
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
+
+// ── AUTO RESIZE TEXTAREA ──
+const chatInput = document.getElementById('chatInput');
+chatInput.addEventListener('input', () => {
+  chatInput.style.height = 'auto';
+  chatInput.style.height = Math.min(chatInput.scrollHeight, 180) + 'px';
+});
+chatInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+// ── RESPONSES ──
+const responses = {
+  default: {
+    text: `For this, I'd point you toward three tools that are genuinely worth your time.
+
+The first is Jasper AI — it's purpose-built for long-form content and handles brand voice exceptionally well. The second, Copy.ai, is more flexible with a generous free tier, which makes it ideal if you're just getting started. Third is Writesonic, which is the fastest of the three and worth considering if you need to produce at volume.
+
+Here are your options, ranked by fit:`,
+    results: [
+      { rank:'01', score:'94', name:'Jasper AI', why:'Purpose-built for long-form scripts. Brand voice control and SEO mode make it the top pick.', tags:['youtube','scripts','seo'], hit:[0,1,2] },
+      { rank:'02', score:'87', name:'Copy.ai', why:'Generous free tier. Strong template library for video content creators.', tags:['scripts','content','free'], hit:[0,1] },
+      { rank:'03', score:'81', name:'Writesonic', why:'Fastest output. Best for high-volume creators who need 10+ scripts per week.', tags:['youtube','writing','bulk'], hit:[0,1] },
+      { rank:'04', score:'74', name:'Notion AI', why:'Good if you already live in Notion and want scripts alongside your content calendar.', tags:['scripts','workflow'], hit:[0] },
+    ]
+  }
+};
+
+function buildReceipts(results) {
+  return `<div class="receipts-inline">${results.map(r => `
+    <div class="receipt">
+      <div class="rec-rank">Rank ${r.rank} <span class="rec-score">${r.score}</span></div>
+      <div class="rec-divider"></div>
+      <div class="rec-name">${r.name}</div>
+      <div class="rec-why">${r.why}</div>
+      <div class="rec-tags">${r.tags.map((t,i)=>`<span class="rtag${r.hit.includes(i)?' hit':''}">${t}</span>`).join('')}</div>
+      <div class="rec-divider2"></div>
+      <a href="#" class="rec-link">Try free →</a>
+    </div>`).join('')}</div>`;
+}
+
+function appendMsg(role, text, results) {
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.remove();
+
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `msg-row ${role === 'user' ? 'user-row' : 'ai-row'}`;
+
+  const avatarHtml = role === 'user'
+    ? `<div class="avatar avatar-user">YOU</div>`
+    : `<div class="avatar avatar-ai">
+        <svg viewBox="0 0 14 14" fill="none">
+          <circle cx="7" cy="7" r="6" stroke="var(--gold)" stroke-width="0.8"/>
+          <circle cx="7" cy="7" r="2" fill="var(--gold)"/>
+          <circle cx="7" cy="2.5" r="0.8" fill="var(--gold)" opacity="0.6"/>
+          <circle cx="11.5" cy="7" r="0.8" fill="var(--gold)" opacity="0.4"/>
+        </svg>
+      </div>`;
+
+  const sender = role === 'user' ? 'You' : 'Halorion';
+  const paragraphs = text.split('\n\n').filter(Boolean).map(p => `<p>${p}</p>`).join('');
+  const receiptsHtml = results ? buildReceipts(results) : '';
+
+  div.innerHTML = `
+    <div class="msg-avatar">${avatarHtml}</div>
+    <div class="msg-content">
+      <div class="msg-sender">${sender}</div>
+      <div class="msg-text">${paragraphs}${receiptsHtml}</div>
+    </div>
+    <div></div>`;
+
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg-row ai-row';
+  div.id = 'typing-row';
+  div.innerHTML = `
+    <div class="msg-avatar">
+      <div class="avatar avatar-ai">
+        <svg viewBox="0 0 14 14" fill="none">
+          <circle cx="7" cy="7" r="6" stroke="var(--gold)" stroke-width="0.8"/>
+          <circle cx="7" cy="7" r="2" fill="var(--gold)"/>
+        </svg>
+      </div>
+    </div>
+    <div class="msg-content">
+      <div class="msg-sender">Halorion</div>
+      <div class="msg-text"><div class="typing"><span></span><span></span><span></span></div></div>
+    </div>
+    <div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-row');
+  if (t) t.remove();
+}
+
+function sendMessage(text) {
+  const input = document.getElementById('chatInput');
+  const q = text || input.value.trim();
+  if (!q) return;
+
+  document.getElementById('chatTitle').textContent = q.length > 40 ? q.slice(0,40)+'…' : q;
+  appendMsg('user', q);
+  input.value = '';
+  input.style.height = 'auto';
+
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    const r = responses.default;
+    appendMsg('ai', r.text, r.results);
+  }, 1400);
+}
+
+function sendSug(el) { sendMessage(el.textContent); }
+function newChat() {
+  document.getElementById('messages').innerHTML = `
+    <div class="welcome" id="welcome">
+      <div class="welcome-oracle">
+        <div class="w-ring w-ring-1"></div><div class="w-ring w-ring-2"></div><div class="w-ring w-ring-3"></div>
+        <div class="w-cross-h"></div><div class="w-cross-v"></div><div class="w-dot"></div>
+      </div>
+      <div class="welcome-h">Ask the oracle</div>
+      <div class="welcome-sub">Describe what you want to accomplish</div>
+      <div class="suggestions">
+        <div class="sug" onclick="sendSug(this)">write YouTube scripts</div>
+        <div class="sug" onclick="sendSug(this)">remove photo backgrounds</div>
+        <div class="sug" onclick="sendSug(this)">transcribe meetings</div>
+        <div class="sug" onclick="sendSug(this)">generate product images</div>
+        <div class="sug" onclick="sendSug(this)">summarize PDF documents</div>
+        <div class="sug" onclick="sendSug(this)">write cold emails</div>
+        <div class="sug" onclick="sendSug(this)">build a chatbot</div>
+        <div class="sug" onclick="sendSug(this)">edit videos automatically</div>
+      </div>
+    </div>`;
+  document.getElementById('chatTitle').textContent = 'New consultation';
+  document.querySelectorAll('.hist-item').forEach(i=>i.classList.remove('active'));
+}
+
+function loadChat(el, q) {
+  document.querySelectorAll('.hist-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  newChat();
+  setTimeout(() => sendMessage(q), 100);
+}
+
+// tool pills
+document.querySelectorAll('.tool-pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.tool-pill').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+  });
+});
+
+// load first chat on start
+setTimeout(() => loadChat(document.querySelector('.hist-item.active'), 'write YouTube scripts'), 300);
+</script>
+</body>
+</html>

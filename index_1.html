@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halorion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Barlow+Condensed:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+:root{
+  --paper:   #f0ebe2;
+  --ink:     #1a1714;
+  --ink-dim: #8a8278;
+  --gold:    #c9a84c;
+  --gold-dim:rgba(201,168,76,0.15);
+  --serif:  'Cormorant Garamond', Georgia, serif;
+  --cond:   'Barlow Condensed', sans-serif;
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--cond);
+  font-weight:400;
+  overflow-x:hidden;
+  cursor:crosshair;
+}
+
+/* grain overlay */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  pointer-events:none;z-index:9999;
+  opacity:0.45;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:22px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  mix-blend-mode:multiply;
+}
+.nav-logo{
+  font-family:var(--serif);
+  font-size:19px;font-weight:300;font-style:italic;
+  letter-spacing:0.05em;
+  color:var(--ink);text-decoration:none;
+}
+.nav-links{display:flex;gap:32px;list-style:none;}
+.nav-links a{
+  font-family:var(--cond);font-size:12px;font-weight:500;
+  letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--ink-dim);text-decoration:none;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--ink);}
+
+/* ── MAIN STAGE ── */
+.stage{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  padding:80px 40px;
+}
+
+/* floating text — top left */
+.corner-tl{
+  position:absolute;top:100px;left:52px;
+  font-family:var(--serif);font-size:13px;font-weight:300;font-style:italic;
+  color:var(--ink-dim);line-height:1.9;
+  max-width:180px;
+}
+
+/* floating text — bottom right */
+.corner-br{
+  position:absolute;bottom:80px;right:52px;
+  font-family:var(--cond);font-size:11px;font-weight:500;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--ink-dim);text-align:right;line-height:2;
+}
+
+/* ── THE ORACLE ── */
+.oracle-wrap{
+  display:flex;flex-direction:column;align-items:center;
+  position:relative;z-index:2;
+}
+
+/* big heading above circle */
+.oracle-above{
+  font-family:var(--cond);
+  font-size:clamp(52px,9vw,130px);
+  font-weight:900;
+  letter-spacing:-0.02em;
+  line-height:0.9;
+  text-transform:uppercase;
+  text-align:center;
+  margin-bottom:-32px;
+  position:relative;z-index:3;
+  color:var(--ink);
+}
+.oracle-above em{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:300;
+  font-size:0.65em;
+  text-transform:none;
+  display:block;
+  letter-spacing:0.04em;
+  color:var(--ink-dim);
+}
+
+/* THE CIRCLE */
+.oracle-circle{
+  width:clamp(320px,48vw,560px);
+  height:clamp(320px,48vw,560px);
+  border-radius:50%;
+  border:1px solid var(--ink);
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;
+  gap:0;
+}
+
+/* pulse rings */
+.oracle-circle::before,
+.oracle-circle::after{
+  content:'';
+  position:absolute;
+  border-radius:50%;
+  border:1px solid rgba(26,23,20,0.12);
+  animation:ringPulse 4s ease-in-out infinite;
+}
+.oracle-circle::before{
+  inset:-24px;
+  animation-delay:0s;
+}
+.oracle-circle::after{
+  inset:-50px;
+  border-color:rgba(26,23,20,0.06);
+  animation-delay:0.8s;
+}
+
+/* thin cross lines inside circle */
+.cross-h,.cross-v{
+  position:absolute;
+  background:rgba(26,23,20,0.08);
+}
+.cross-h{left:10%;right:10%;top:50%;height:1px;}
+.cross-v{top:10%;bottom:10%;left:50%;width:1px;}
+
+/* gold center dot */
+.center-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--gold);
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  z-index:2;
+  box-shadow:0 0 12px var(--gold);
+}
+
+/* inner content */
+.oracle-inner{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;
+  align-items:center;gap:20px;
+  padding:0 40px;
+  width:100%;
+}
+
+.oracle-prompt{
+  font-family:var(--serif);font-size:15px;font-weight:300;font-style:italic;
+  color:var(--ink-dim);letter-spacing:0.03em;text-align:center;
+}
+
+/* search inside circle */
+.circle-search{
+  width:100%;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+}
+
+.circle-input{
+  width:100%;
+  background:none;border:none;
+  border-bottom:1px solid var(--ink);
+  outline:none;
+  font-family:var(--serif);font-size:20px;font-weight:300;
+  color:var(--ink);caret-color:var(--gold);
+  padding:8px 0;text-align:center;
+  letter-spacing:0.02em;
+}
+.circle-input::placeholder{
+  color:rgba(26,23,20,0.25);
+  font-style:italic;
+}
+
+.circle-btn{
+  margin-top:20px;
+  background:var(--ink);color:var(--paper);
+  border:none;
+  font-family:var(--cond);font-size:11px;font-weight:600;
+  letter-spacing:0.2em;text-transform:uppercase;
+  padding:11px 28px;
+  cursor:crosshair;
+  transition:background 0.2s,color 0.2s;
+}
+.circle-btn:hover{background:var(--gold);color:var(--ink);}
+
+/* below circle */
+.oracle-below{
+  font-family:var(--cond);
+  font-size:clamp(52px,9vw,130px);
+  font-weight:900;
+  letter-spacing:-0.02em;
+  line-height:0.9;
+  text-transform:uppercase;
+  text-align:center;
+  margin-top:-32px;
+  color:var(--ink);
+  position:relative;z-index:3;
+}
+
+/* ── RESULTS TAPE ── */
+.tape-section{
+  padding:80px 0 100px;
+  overflow:hidden;
+  border-top:1px solid rgba(26,23,20,0.12);
+}
+
+.tape-label{
+  padding:0 52px 28px;
+  font-family:var(--cond);font-size:11px;font-weight:600;
+  letter-spacing:0.22em;text-transform:uppercase;
+  color:var(--ink-dim);
+  display:flex;align-items:center;gap:16px;
+}
+.tape-label::after{
+  content:'';flex:1;height:1px;background:rgba(26,23,20,0.1);
+}
+
+/* horizontally scrolling receipt strip */
+.tape-scroll{
+  display:flex;gap:2px;
+  padding:0 52px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  cursor:grab;
+}
+.tape-scroll::-webkit-scrollbar{display:none;}
+.tape-scroll:active{cursor:grabbing;}
+
+.receipt{
+  flex-shrink:0;
+  width:260px;
+  background:#fff;
+  border:1px solid rgba(26,23,20,0.1);
+  padding:28px 24px;
+  position:relative;
+  transition:transform 0.25s,box-shadow 0.25s;
+}
+.receipt::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+}
+.receipt:nth-child(1)::before{background:var(--gold);}
+.receipt:nth-child(2)::before{background:#4a90a4;}
+.receipt:nth-child(3)::before{background:#a44a6b;}
+.receipt:nth-child(4)::before{background:#4aa46b;}
+.receipt:nth-child(5)::before{background:#6b4aa4;}
+
+.receipt:hover{
+  transform:translateY(-6px);
+  box-shadow:0 20px 60px rgba(26,23,20,0.1);
+}
+
+.receipt-rank{
+  font-family:var(--cond);font-size:11px;font-weight:500;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--ink-dim);margin-bottom:16px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+
+.receipt-score{
+  font-family:var(--cond);font-size:32px;font-weight:900;
+  letter-spacing:-1px;line-height:1;color:var(--ink);
+}
+
+.receipt-line{
+  width:100%;height:1px;
+  background:repeating-linear-gradient(90deg,rgba(26,23,20,0.12) 0,rgba(26,23,20,0.12) 4px,transparent 4px,transparent 8px);
+  margin:14px 0;
+}
+
+.receipt-name{
+  font-family:var(--serif);font-size:22px;font-weight:600;font-style:italic;
+  letter-spacing:-0.5px;line-height:1.1;margin-bottom:8px;
+}
+
+.receipt-why{
+  font-family:var(--cond);font-size:13px;font-weight:400;
+  color:var(--ink-dim);line-height:1.6;margin-bottom:16px;
+}
+
+.receipt-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.rtag{
+  font-family:var(--cond);font-size:10px;font-weight:500;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--ink-dim);
+  border:1px solid rgba(26,23,20,0.15);
+  padding:2px 8px;
+}
+.rtag.on{color:var(--gold);border-color:var(--gold);}
+
+.receipt-line2{
+  width:100%;height:1px;
+  background:repeating-linear-gradient(90deg,rgba(26,23,20,0.12) 0,rgba(26,23,20,0.12) 4px,transparent 4px,transparent 8px);
+  margin:14px 0;
+}
+
+.receipt-link{
+  display:block;text-align:center;
+  font-family:var(--cond);font-size:11px;font-weight:600;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--ink);text-decoration:none;
+  padding:10px;
+  border:1px solid var(--ink);
+  transition:background 0.2s,color 0.2s;
+}
+.receipt-link:hover{background:var(--ink);color:var(--paper);}
+
+/* ── THREE PRINCIPLES ── */
+.principles{
+  padding:100px 52px;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:rgba(26,23,20,0.1);
+  border-top:1px solid rgba(26,23,20,0.12);
+  border-bottom:1px solid rgba(26,23,20,0.12);
+}
+.prin{
+  background:var(--paper);
+  padding:52px 44px;
+}
+.prin-n{
+  font-family:var(--cond);font-size:11px;font-weight:600;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:20px;
+}
+.prin-t{
+  font-family:var(--serif);font-size:28px;font-weight:300;font-style:italic;
+  letter-spacing:-0.3px;line-height:1.2;margin-bottom:14px;
+}
+.prin-d{
+  font-family:var(--cond);font-size:14px;font-weight:400;
+  color:var(--ink-dim);line-height:1.8;
+}
+
+/* ── PRICING ── */
+.pricing-section{
+  padding:100px 52px;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:rgba(26,23,20,0.1);
+}
+
+.price-col{
+  background:var(--paper);
+  padding:60px 52px;
+}
+.price-col.dark{
+  background:var(--ink);
+  color:var(--paper);
+}
+
+.price-plan{
+  font-family:var(--cond);font-size:11px;font-weight:600;
+  letter-spacing:0.22em;text-transform:uppercase;
+  margin-bottom:24px;
+  color:var(--ink-dim);
+}
+.price-col.dark .price-plan{color:rgba(240,235,226,0.4);}
+
+.price-amount{
+  font-family:var(--cond);font-size:88px;font-weight:900;
+  letter-spacing:-4px;line-height:0.85;
+  margin-bottom:10px;
+}
+.price-col.dark .price-amount{color:var(--paper);}
+
+.price-per{
+  font-family:var(--serif);font-size:15px;font-weight:300;font-style:italic;
+  color:var(--ink-dim);margin-bottom:40px;
+}
+.price-col.dark .price-per{color:rgba(240,235,226,0.4);}
+
+.price-list{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:44px;}
+.price-list li{
+  font-family:var(--cond);font-size:14px;font-weight:400;
+  color:var(--ink-dim);
+  display:flex;align-items:center;gap:10px;
+}
+.price-list li::before{
+  content:'—';font-weight:300;
+  color:rgba(26,23,20,0.25);flex-shrink:0;
+}
+.price-col.dark .price-list li{color:rgba(240,235,226,0.5);}
+.price-col.dark .price-list li::before{color:rgba(240,235,226,0.2);}
+
+.price-btn{
+  display:inline-block;
+  font-family:var(--cond);font-size:12px;font-weight:600;
+  letter-spacing:0.2em;text-transform:uppercase;
+  padding:14px 36px;
+  cursor:crosshair;
+  transition:background 0.2s,color 0.2s,border-color 0.2s;
+  border:1px solid var(--ink);
+  background:none;color:var(--ink);
+}
+.price-btn:hover{background:var(--ink);color:var(--paper);}
+.price-col.dark .price-btn{
+  border-color:var(--paper);color:var(--paper);
+}
+.price-col.dark .price-btn:hover{background:var(--paper);color:var(--ink);}
+
+/* ── FOOTER ── */
+footer{
+  padding:36px 52px;
+  border-top:1px solid rgba(26,23,20,0.12);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.foot-l{
+  font-family:var(--serif);font-size:14px;font-weight:300;font-style:italic;
+  color:var(--ink-dim);
+}
+.foot-r{
+  font-family:var(--cond);font-size:10px;font-weight:500;
+  letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--ink-dim);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes ringPulse{
+  0%,100%{transform:scale(1);opacity:1;}
+  50%{transform:scale(1.025);opacity:0.5;}
+}
+
+/* reveal on scroll */
+.reveal{
+  opacity:0;transform:translateY(24px);
+  transition:opacity 0.8s ease,transform 0.8s ease;
+}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+@media(max-width:900px){
+  nav{padding:18px 24px;}
+  .nav-links{display:none;}
+  .corner-tl,.corner-br{display:none;}
+  .stage{padding:80px 20px;}
+  .principles{grid-template-columns:1fr;}
+  .pricing-section{grid-template-columns:1fr;}
+  footer{flex-direction:column;gap:12px;text-align:center;padding:28px 24px;}
+  .tape-section,.tape-scroll{padding-left:24px;padding-right:24px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">Halorion</a>
+  <ul class="nav-links">
+    <li><a href="#results">Results</a></li>
+    <li><a href="#principles">How</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+</nav>
+
+<!-- ORACLE STAGE -->
+<section class="stage">
+  <div class="corner-tl">
+    The oracle<br>
+    of AI tools.<br>
+    <br>
+    Ask anything.<br>
+    Receive the truth.
+  </div>
+
+  <div class="corner-br">
+    12,400+ tools<br>
+    indexed<br>
+    ——<br>
+    < 2s response
+  </div>
+
+  <div class="oracle-wrap">
+    <div class="oracle-above">
+      Find
+      <em>the right tool</em>
+    </div>
+
+    <div class="oracle-circle">
+      <div class="cross-h"></div>
+      <div class="cross-v"></div>
+      <div class="center-dot"></div>
+
+      <div class="oracle-inner">
+        <div class="oracle-prompt">What do you want to accomplish?</div>
+        <div class="circle-search">
+          <input class="circle-input" id="q" type="text"
+            placeholder="describe your problem…" autocomplete="off">
+          <button class="circle-btn" onclick="go()">Consult the oracle</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="oracle-below">Instantly.</div>
+  </div>
+</section>
+
+<!-- RESULTS TAPE -->
+<section class="tape-section" id="results">
+  <div class="tape-label">Results for "write YouTube scripts"</div>
+  <div class="tape-scroll" id="tape">
+
+    <div class="receipt">
+      <div class="receipt-rank">
+        Rank 01
+        <div class="receipt-score">94</div>
+      </div>
+      <div class="receipt-line"></div>
+      <div class="receipt-name">Jasper AI</div>
+      <div class="receipt-why">Best for long-form scripts with brand voice control. SEO mode writes hooks that rank.</div>
+      <div class="receipt-tags">
+        <span class="rtag on">youtube</span>
+        <span class="rtag on">scripts</span>
+        <span class="rtag">seo</span>
+        <span class="rtag">voice</span>
+      </div>
+      <div class="receipt-line2"></div>
+      <a href="#" class="receipt-link">Try free →</a>
+    </div>
+
+    <div class="receipt">
+      <div class="receipt-rank">
+        Rank 02
+        <div class="receipt-score">87</div>
+      </div>
+      <div class="receipt-line"></div>
+      <div class="receipt-name">Copy.ai</div>
+      <div class="receipt-why">Strong template library. Free tier is generous for solo creators just starting out.</div>
+      <div class="receipt-tags">
+        <span class="rtag on">scripts</span>
+        <span class="rtag on">content</span>
+        <span class="rtag">free</span>
+      </div>
+      <div class="receipt-line2"></div>
+      <a href="#" class="receipt-link">Try free →</a>
+    </div>
+
+    <div class="receipt">
+      <div class="receipt-rank">
+        Rank 03
+        <div class="receipt-score">81</div>
+      </div>
+      <div class="receipt-line"></div>
+      <div class="receipt-name">Writesonic</div>
+      <div class="receipt-why">Fastest generation. Ideal for high-volume creators needing 10+ scripts per week.</div>
+      <div class="receipt-tags">
+        <span class="rtag on">youtube</span>
+        <span class="rtag on">writing</span>
+        <span class="rtag">bulk</span>
+      </div>
+      <div class="receipt-line2"></div>
+      <a href="#" class="receipt-link">Try free →</a>
+    </div>
+
+    <div class="receipt">
+      <div class="receipt-rank">
+        Rank 04
+        <div class="receipt-score">74</div>
+      </div>
+      <div class="receipt-line"></div>
+      <div class="receipt-name">Notion AI</div>
+      <div class="receipt-why">Good if you already live in Notion. Keeps scripts alongside your content calendar.</div>
+      <div class="receipt-tags">
+        <span class="rtag on">scripts</span>
+        <span class="rtag">notion</span>
+        <span class="rtag">workflow</span>
+      </div>
+      <div class="receipt-line2"></div>
+      <a href="#" class="receipt-link">Try free →</a>
+    </div>
+
+    <div class="receipt">
+      <div class="receipt-rank">
+        Rank 05
+        <div class="receipt-score">69</div>
+      </div>
+      <div class="receipt-line"></div>
+      <div class="receipt-name">Rytr</div>
+      <div class="receipt-why">Cheapest option. $9/mo unlimited. Quality is lower but fine for first drafts.</div>
+      <div class="receipt-tags">
+        <span class="rtag on">writing</span>
+        <span class="rtag">budget</span>
+        <span class="rtag">drafts</span>
+      </div>
+      <div class="receipt-line2"></div>
+      <a href="#" class="receipt-link">Try free →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- THREE PRINCIPLES -->
+<section class="principles reveal" id="principles">
+  <div class="prin">
+    <div class="prin-n">I</div>
+    <div class="prin-t">Not a directory.<br>An oracle.</div>
+    <div class="prin-d">Directories give lists. Google gives ads. Halorion gives answers — ranked, explained, and honest.</div>
+  </div>
+  <div class="prin">
+    <div class="prin-n">II</div>
+    <div class="prin-t">Scoring you<br>can see.</div>
+    <div class="prin-d">Every result shows a match score and matched tags. You know exactly why a tool ranked where it did.</div>
+  </div>
+  <div class="prin">
+    <div class="prin-n">III</div>
+    <div class="prin-t">No hidden<br>agenda.</div>
+    <div class="prin-d">Sponsored results are labeled. Rankings are never sold. Trust is the product. Everything else follows.</div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section reveal" id="pricing">
+  <div class="price-col">
+    <div class="price-plan">Free</div>
+    <div class="price-amount">$0</div>
+    <div class="price-per">forever, no card required</div>
+    <ul class="price-list">
+      <li>10 searches per day</li>
+      <li>Full results with scores</li>
+      <li>Tool detail pages</li>
+      <li>Compare 2 tools</li>
+    </ul>
+    <button class="price-btn">Start searching</button>
+  </div>
+  <div class="price-col dark">
+    <div class="price-plan">Pro</div>
+    <div class="price-amount">$12</div>
+    <div class="price-per">per month, or $99/yr</div>
+    <ul class="price-list">
+      <li>Unlimited searches</li>
+      <li>AI Stack Builder</li>
+      <li>Compare up to 4 tools</li>
+      <li>Saved stacks & history</li>
+      <li>API access</li>
+      <li>Early access to new tools</li>
+    </ul>
+    <button class="price-btn">Start free trial</button>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-l">Halorion — The oracle of AI tools.</div>
+  <div class="foot-r">© 2026 DevNest · Built by Mate Jojua</div>
+</footer>
+
+<script>
+// typewriter
+const q=document.getElementById('q');
+const ph=["write YouTube scripts","remove photo backgrounds","transcribe meetings","generate product images","write cold emails","summarize PDF documents"];
+let pi=0,ci=0,del=false;
+function t(){
+  if(document.activeElement===q){setTimeout(t,300);return;}
+  const s=ph[pi];
+  if(!del){q.placeholder=s.slice(0,ci++)+'_';if(ci>s.length){del=true;setTimeout(t,1800);}else setTimeout(t,60);}
+  else{if(ci>0){q.placeholder=s.slice(0,--ci)+'_';setTimeout(t,30);}else{del=false;pi=(pi+1)%ph.length;setTimeout(t,400);}}
+}
+setTimeout(t,800);
+
+function go(){
+  const v=q.value.trim();
+  if(!v){q.focus();return;}
+  alert('Consulting the oracle for:\n"'+v+'"');
+}
+q.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+
+// drag scroll tape
+const tape=document.getElementById('tape');
+let isDown=false,sx=0,sl=0;
+tape.addEventListener('mousedown',e=>{isDown=true;sx=e.pageX-tape.offsetLeft;sl=tape.scrollLeft;});
+tape.addEventListener('mouseleave',()=>isDown=false);
+tape.addEventListener('mouseup',()=>isDown=false);
+tape.addEventListener('mousemove',e=>{if(!isDown)return;e.preventDefault();tape.scrollLeft=sl-(e.pageX-tape.offsetLeft-sx);});
+
+// reveal on scroll
+const revs=document.querySelectorAll('.reveal');
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});
+},{threshold:0.1});
+revs.forEach(r=>ro.observe(r));
+</script>
+</body>
+</html>
